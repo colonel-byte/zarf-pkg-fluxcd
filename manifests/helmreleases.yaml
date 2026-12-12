@@ -1,0 +1,18 @@
+{{- range .Values.helmreleases }}
+---
+apiVersion: {{ get . "apiVersion" | default "helm.toolkit.fluxcd.io/v2" }}
+kind: {{ .kind }}
+metadata:
+  name: {{ .metadata.name }}
+  namespace: {{ get .metadata "namespace" | default "flux-system" }}
+  {{- with get .metadata "labels" }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with get .metadata "annotations" }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- toYaml .spec | nindent 2 }}
+{{- end }}

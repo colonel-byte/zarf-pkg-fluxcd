@@ -1,49 +1,76 @@
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/zarf-dev/zarf/main/zarf.schema.json
+apiVersion: zarf.dev/v1beta1
 kind: ZarfPackageConfig
 metadata:
   name: pkg-fluxcd
   # renovate: datasource=github-releases depName=fluxcd/flux2
   version: v2.10.2
-  source: https://github.com/colonel-byte/zarf-pkg-fluxcd
   annotations:
+    source: https://github.com/colonel-byte/zarf-pkg-fluxcd
     org.opencontainers.image.source: https://github.com/colonel-byte/zarf-pkg-fluxcd
     org.opencontainers.image.description: Zarf package for deploying fluxcd
+values:
+  files:
+    - values.yaml
 components:
   - name: fluxcd-core
-    required: true
-    only:
-      flavor: upstream
     manifests:
       - name: fluxcd
         namespace: flux-system
-        kustomizations:
-          - upstream/core
+        kustomize:
+          files:
+            - upstream/core
     images:
-      - ghcr.io/fluxcd/helm-controller:v1.7.3
-      - ghcr.io/fluxcd/kustomize-controller:v1.10.3
-      - ghcr.io/fluxcd/notification-controller:v1.10.2
-      - ghcr.io/fluxcd/source-controller:v1.10.3
+      - name: ghcr.io/fluxcd/helm-controller:v1.7.3
+      - name: ghcr.io/fluxcd/kustomize-controller:v1.10.3
+      - name: ghcr.io/fluxcd/notification-controller:v1.10.2
+      - name: ghcr.io/fluxcd/source-controller:v1.10.3
   - name: fluxcd-image-controller
-    required: false
-    only:
-      flavor: upstream
+    optional: true
     manifests:
       - name: fluxcd
         namespace: flux-system
-        kustomizations:
-          - upstream/images
+        kustomize:
+          files:
+            - upstream/images
     images:
-      - ghcr.io/fluxcd/image-automation-controller:v1.3.1
-      - ghcr.io/fluxcd/image-reflector-controller:v1.3.1
+      - name: ghcr.io/fluxcd/image-automation-controller:v1.3.1
+      - name: ghcr.io/fluxcd/image-reflector-controller:v1.3.1
   - name: fluxcd-source-watcher
-    required: false
-    only:
-      flavor: upstream
+    optional: true
     manifests:
       - name: fluxcd
         namespace: flux-system
-        kustomizations:
-          - upstream/source
+        kustomize:
+          files:
+            - upstream/source
     images:
-      - ghcr.io/fluxcd/source-watcher:v2.3.2
+      - name: ghcr.io/fluxcd/source-watcher:v2.3.2
+  - name: fluxcd-sources
+    description: Deploys the Flux source objects listed under the `sources` package value
+    optional: true
+    manifests:
+      - name: fluxcd-sources
+        namespace: flux-system
+        enableTemplating: true
+        files:
+          - manifests/sources.yaml
+  - name: fluxcd-kustomizations
+    description: Deploys the Flux Kustomization objects listed under the `kustomizations` package value
+    optional: true
+    manifests:
+      - name: fluxcd-kustomizations
+        namespace: flux-system
+        enableTemplating: true
+        files:
+          - manifests/kustomizations.yaml
+  - name: fluxcd-helmreleases
+    description: Deploys the Flux HelmRelease objects listed under the `helmreleases` package value
+    optional: true
+    manifests:
+      - name: fluxcd-helmreleases
+        namespace: flux-system
+        enableTemplating: true
+        files:
+          - manifests/helmreleases.yaml

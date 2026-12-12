@@ -1,0 +1,15 @@
+---
+# Flux sources created by the optional `fluxcd-sources` component.
+# Override at deploy time with `zarf package deploy ... --values my-values.yaml`.
+# Each entry is shaped like the Kubernetes object: kind, metadata.name and spec are required;
+# metadata.namespace (default flux-system), metadata.labels, metadata.annotations and
+# apiVersion (default source.toolkit.fluxcd.io/v1) are optional.
+sources: []
+
+# Flux Kustomizations created by the optional `fluxcd-kustomizations` component.
+# Same entry shape as `sources`; apiVersion defaults to kustomize.toolkit.fluxcd.io/v1.
+kustomizations: []
+
+# Flux HelmReleases created by the optional `fluxcd-helmreleases` component.
+# Same entry shape as `sources`; apiVersion defaults to helm.toolkit.fluxcd.io/v2.
+helmreleases: []
